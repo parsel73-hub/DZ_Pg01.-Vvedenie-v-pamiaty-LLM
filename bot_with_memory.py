@@ -9,6 +9,8 @@ from collections import defaultdict, deque
 from config import MAX_HISTORY_PAIRS, MODEL, SYSTEM_PROMPT, build_client
 
 EXIT_COMMANDS = {"exit", "quit", "выход"}
+# Команды принудительной очистки контекста (сброса памяти)
+RESET_COMMANDS = {"/reset", "/clear", "сброс", "очистить память"}
 
 # История по пользователю: список пар (вопрос, ответ)
 user_histories: dict[str, deque] = defaultdict(
@@ -56,7 +58,7 @@ def main() -> None:
     user_id = "local"
     print(
         f"Бот С памятью (до {MAX_HISTORY_PAIRS} пар сообщений). "
-        "Введите 'exit' для выхода.\n"
+        "Команды: '/reset' — сброс памяти, 'exit' — выход.\n"
     )
     while True:
         try:
@@ -68,6 +70,11 @@ def main() -> None:
             continue
         if user_message.lower() in EXIT_COMMANDS:
             break
+        if user_message.lower() in RESET_COMMANDS:
+            removed = len(user_histories[user_id])
+            user_histories[user_id].clear()
+            print(f"[память сброшена: удалено {removed} пар]\n")
+            continue
         print(f"Бот: {ask(client, user_id, user_message)}\n")
 
 

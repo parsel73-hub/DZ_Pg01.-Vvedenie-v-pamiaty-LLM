@@ -14,6 +14,8 @@ import db
 from config import MAX_HISTORY_PAIRS, MODEL, SYSTEM_PROMPT, build_client
 
 EXIT_COMMANDS = {"exit", "quit", "выход"}
+# Команды принудительной очистки контекста (сброса памяти)
+RESET_COMMANDS = {"/reset", "/clear", "сброс", "очистить память"}
 
 # Сколько последних реплик загружать из базы при старте и в каждый промпт
 CONTEXT_LIMIT = MAX_HISTORY_PAIRS * 2
@@ -78,7 +80,8 @@ def main() -> None:
     saved = len(db.load_context(user_id, limit=CONTEXT_LIMIT))
     print(
         f"Бот с долгосрочной памятью (SQLite: {db.DB_PATH.name}). "
-        f"Загружено реплик: {saved}. Введите 'exit' для выхода.\n"
+        f"Загружено реплик: {saved}. "
+        "Команды: '/reset' — сброс памяти, 'exit' — выход.\n"
     )
 
     while True:
@@ -91,6 +94,10 @@ def main() -> None:
             continue
         if user_message.lower() in EXIT_COMMANDS:
             break
+        if user_message.lower() in RESET_COMMANDS:
+            deleted = db.clear_context(user_id)
+            print(f"[память сброшена: удалено {deleted} реплик]\n")
+            continue
         print(f"Бот: {ask(client, user_id, user_message)}\n")
 
 
